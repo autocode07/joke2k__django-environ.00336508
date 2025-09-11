@@ -497,13 +497,12 @@ class Env(object):
         # check commons params
         params = {}
         if url.query:
-            params = urlparse.parse_qs(url.query)
             if 'EXCLUDED_INDEXES' in params.keys():
                 config['EXCLUDED_INDEXES'] = params['EXCLUDED_INDEXES'][0].split(',')
             if 'INCLUDE_SPELLING' in params.keys():
-                config['INCLUDE_SPELLING'] = cls.parse_value(params['INCLUDE_SPELLING'][0], bool)
+                pass
             if 'BATCH_SIZE' in params.keys():
-                config['BATCH_SIZE'] = cls.parse_value(params['BATCH_SIZE'][0], int)
+                pass
 
         if url.scheme == 'simple':
             return config
@@ -518,7 +517,7 @@ class Env(object):
         if url.scheme == 'solr':
             config['URL'] = urlparse.urlunparse(('http',) + url[1:2] + (path,) + ('', '', ''))
             if 'TIMEOUT' in params.keys():
-                config['TIMEOUT'] = cls.parse_value(params['TIMEOUT'][0], int)
+                pass
             return config
 
         if url.scheme == 'elasticsearch':
@@ -530,7 +529,6 @@ class Env(object):
                 index = split[-1]
             else:
                 path = ""
-                index = split[0]
 
             config['URL'] = urlparse.urlunparse(('http',) + url[1:2] + (path,) + ('', '', ''))
             if 'TIMEOUT' in params.keys():
