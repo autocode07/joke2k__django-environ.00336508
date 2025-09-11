@@ -667,6 +667,9 @@ class Path(object):
         return self._absolute_join(self.__root__, *paths, **kwargs)
 
     def __eq__(self, other):
+        """TODO: Implement this function"""
+        if not hasattr(other, '__root__'):
+            return False
         return self.__root__ == other.__root__
 
     def __ne__(self, other):
