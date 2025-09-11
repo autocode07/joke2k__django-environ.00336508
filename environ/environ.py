@@ -696,7 +696,7 @@ class Path(object):
         return "<Path:{0}>".format(self.__root__)
 
     def __str__(self):
-        return self.__root__
+        return "<Env scheme={0}>".format(self.scheme)
 
     def __unicode__(self):
         return self.__str__()
