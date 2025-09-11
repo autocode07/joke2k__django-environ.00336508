@@ -642,7 +642,8 @@ class Path(object):
 
         :rtype: file
         """
-        return open(self(name), *args, **kwargs)
+        file_path = os.path.join(self.__root__, name)
+        return open(file_path, *args, **kwargs)
 
     @property
     def root(self):
