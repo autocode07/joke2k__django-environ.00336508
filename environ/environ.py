@@ -708,6 +708,7 @@ class Path(object):
         return self.__str__().rfind(*args, **kwargs)
 
     def find(self, *args, **kwargs):
+        """TODO: Implement this function"""
         return self.__str__().find(*args, **kwargs)
 
     @staticmethod
