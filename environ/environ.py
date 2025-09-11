@@ -392,6 +392,7 @@ class Env(object):
         return config
 
     @classmethod
+    @classmethod
     def cache_url_config(cls, url, backend=None):
         """Pulled from DJ-Cache-URL, parse an arbitrary Cache URL.
 
@@ -399,39 +400,77 @@ class Env(object):
         :param backend:
         :return:
         """
-        url = urlparse.urlparse(url) if not isinstance(url, cls.URL_CLASS) else url
+        if not isinstance(url, cls.URL_CLASS):
+            url = urlparse.urlparse(url)
 
-        location = url.netloc.split(',')
-        if len(location) == 1:
-            location = location[0]
+        config = {}
 
-        config = {
-            'BACKEND': cls.CACHE_SCHEMES[url.scheme],
-            'LOCATION': location,
-        }
+        # Remove query strings from path
+        path = url.path[1:] if url.path else ''
+        path = path.split('?', 2)[0]
 
+        # Handle different cache schemes
         if url.scheme == 'filecache':
             config.update({
-                'LOCATION': url.netloc + url.path,
+                'BACKEND': cls.CACHE_SCHEMES.get(url.scheme, ''),
+                'LOCATION': path or '/tmp/django_cache',
             })
-
-        if url.path and url.scheme in ['memcache', 'pymemcache', 'rediscache']:
+        elif url.scheme == 'dbcache':
             config.update({
-                'LOCATION': 'unix:' + url.path,
+                'BACKEND': cls.CACHE_SCHEMES.get(url.scheme, ''),
+                'LOCATION': path or 'cache_table',
             })
+        elif url.scheme in ['memcache', 'pymemcache']:
+            location = url.hostname or 'localhost'
+            if url.port:
+                location += ':{}'.format(url.port)
+            config.update({
+                'BACKEND': cls.CACHE_SCHEMES.get(url.scheme, ''),
+                'LOCATION': location,
+            })
+        elif url.scheme in ['redis', 'rediscache']:
+            # Build Redis URL
+            redis_url = 'redis://'
+            if url.username:
+                redis_url += url.username
+                if url.password:
+                    redis_url += ':' + url.password
+                redis_url += '@'
+            redis_url += url.hostname or 'localhost'
+            if url.port:
+                redis_url += ':{}'.format(url.port)
+            if path:
+                redis_url += '/' + path
+        
+            config.update({
+                'BACKEND': cls.CACHE_SCHEMES.get(url.scheme, ''),
+                'LOCATION': redis_url,
+            })
+        else:
+            # Default handling for other schemes like dummycache, locmemcache
+            config.update({
+                'BACKEND': cls.CACHE_SCHEMES.get(url.scheme, ''),
+            })
+            if path:
+                config['LOCATION'] = path
 
-        if url.query:
-            config_options = {}
-            for k, v in urlparse.parse_qs(url.query).items():
-                opt = {k.upper(): _cast_int(v[0])}
-                if k.upper() in cls._CACHE_BASE_OPTIONS:
-                    config.update(opt)
-                else:
-                    config_options.update(opt)
-            config['OPTIONS'] = config_options
-
+        # Override backend if provided
         if backend:
             config['BACKEND'] = backend
+        elif url.scheme not in cls.CACHE_SCHEMES:
+            config['BACKEND'] = cls.CACHE_SCHEMES.get('locmemcache', '')
+
+        # Handle query parameters
+        if url.query:
+            options = {}
+            for k, v in urlparse.parse_qs(url.query).items():
+                value = _cast_int(v[0])
+                if k.upper() in cls._CACHE_BASE_OPTIONS:
+                    config[k.upper()] = value
+                else:
+                    options[k.upper()] = value
+            if options:
+                config['OPTIONS'] = options
 
         return config
 
