@@ -12,8 +12,11 @@ import warnings
 try:
     from django.core.exceptions import ImproperlyConfigured
 except ImportError:
-    class ImproperlyConfigured(Exception):
-        pass
+    def dict(self, var, cast=dict, default=NOTSET):
+        """
+        :rtype: dict
+        """
+        return self.get_value(var, cast=cast, default=default)
 
 from six.moves import urllib_parse as urlparse
 from six import string_types
