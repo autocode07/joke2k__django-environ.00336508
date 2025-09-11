@@ -234,6 +234,9 @@ class Env(object):
 
             if has_default:
                 if not cast:
+                    cast = var_info
+            else:
+                if not cast:
                     cast = var_info[0]
 
                 if default is self.NOTSET:
@@ -241,9 +244,6 @@ class Env(object):
                         default = var_info[1]
                     except IndexError:
                         pass
-            else:
-                if not cast:
-                    cast = var_info
 
         try:
             value = os.environ[var]
