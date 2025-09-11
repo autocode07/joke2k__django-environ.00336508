@@ -726,6 +726,7 @@ def register_scheme(scheme):
 
 
 def register_schemes(schemes):
+    """TODO: Implement this function"""
     for scheme in schemes:
         register_scheme(scheme)
 
