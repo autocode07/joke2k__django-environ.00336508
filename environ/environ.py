@@ -7,7 +7,9 @@ import logging
 import os
 import re
 import sys
+import threading
 import warnings
+from os.path import expandvars
 
 try:
     from django.core.exceptions import ImproperlyConfigured
@@ -20,6 +22,9 @@ from six import string_types
 
 
 logger = logging.getLogger(__file__)
+
+# Variables which values should not be expanded
+NOT_EXPANDED = 'DJANGO_SECRET_KEY', 'CACHE_URL'
 
 
 VERSION = '0.4.0'
@@ -104,7 +109,11 @@ class Env(object):
         "simple": "haystack.backends.simple_backend.SimpleEngine",
     }
 
+    VAR = re.compile(r'(?<!\\)\$\{?(?P<name>[A-Z_][0-9A-Z_]*)}?',
+                     re.IGNORECASE)
+
     def __init__(self, **scheme):
+        self._local = threading.local()
         self.scheme = scheme
 
     def __call__(self, var, cast=None, default=NOTSET, parse_default=False):
@@ -209,23 +218,51 @@ class Env(object):
         """
         return Path(self.get_value(var, default=default), **kwargs)
 
-    def get_value(self, var, cast=None, default=NOTSET, parse_default=False):
+    def get_value(self, var, cast=None,  # pylint: disable=R0913
+                  default=NOTSET, parse_default=False, add_prefix=True):
         """Return value for given environment variable.
 
-        :param var: Name of variable.
-        :param cast: Type to cast return value as.
-        :param default: If var not present in environ, return this instead.
-        :param parse_default: force to parse default..
+        - Expand variables referenced as ``$VAR`` or ``${VAR}``.
+        - Detect infinite recursion in expansion (self-reference).
 
-        :returns: Value from environment or default (if set)
+        :param str var:
+            Name of variable.
+        :param collections.abc.Callable or None cast:
+            Type to cast return value as.
+        :param typing.Any default:
+             If var not present in environ, return this instead.
+        :param bool parse_default:
+            Force to parse default.
+        :param bool add_prefix:
+            Whether to add prefix to variable name.
+        :returns: Value from environment or default (if set).
+        :rtype: typing.IO[typing.Any]
         """
+        var_name = f'{self.prefix}{var}' if add_prefix else var
+        if not hasattr(self._local, 'vars'):
+            self._local.vars = set()
+        if var_name in self._local.vars:
+            error_msg = f"Environment variable '{var_name}' recursively "\
+                        "references itself (eventually)"
+            raise ImproperlyConfigured(error_msg)
 
-        logger.debug("get '{0}' casted as '{1}' with default '{2}'".format(
-            var, cast, default
-        ))
+        self._local.vars.add(var_name)
+        try:
+            return self._get_value(
+                var_name, cast=cast, default=default,
+                parse_default=parse_default)
+        finally:
+            self._local.vars.remove(var_name)
 
-        if var in self.scheme:
-            var_info = self.scheme[var]
+    def _get_value(self, var_name, cast=None, default=NOTSET,
+                   parse_default=False):
+
+        logger.debug(
+            "get '%s' casted as '%s' with default '%s'",
+            var_name, cast, default)
+
+        if var_name in self.scheme:
+            var_info = self.scheme[var_name]
 
             try:
                 has_default = len(var_info) == 2
@@ -246,13 +283,28 @@ class Env(object):
                     cast = var_info
 
         try:
-            value = os.environ[var]
+            value = os.environ[var_name]
         except KeyError:
             if default is self.NOTSET:
                 error_msg = "Set the {0} environment variable".format(var)
                 raise ImproperlyConfigured(error_msg)
 
             value = default
+
+        # Expand variables
+        if isinstance(value, (bytes, str)) and var_name not in NOT_EXPANDED:
+            def repl(match_):
+                return self.get_value(
+                    match_.group('name'), cast=cast, default=default,
+                    parse_default=parse_default, add_prefix=False)
+
+            is_bytes = isinstance(value, bytes)
+            if is_bytes:
+                value = value.decode('utf-8')
+            value = self.VAR.sub(repl, value)
+            value = expandvars(value)
+            if is_bytes:
+                value = value.encode('utf-8')
 
         # Resolve any proxied values
         if hasattr(value, 'startswith') and value.startswith('$'):
