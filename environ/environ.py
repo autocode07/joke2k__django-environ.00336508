@@ -207,7 +207,8 @@ class Env(object):
         """
         :rtype: Path
         """
-        return Path(self.get_value(var, default=default), **kwargs)
+        value = self.get_value(var, default=default)
+        return Path(value, **kwargs)
 
     def get_value(self, var, cast=None, default=NOTSET, parse_default=False):
         """Return value for given environment variable.
