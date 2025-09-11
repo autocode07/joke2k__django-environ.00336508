@@ -572,13 +572,6 @@ class Env(object):
                 warnings.warn("not reading %s - it doesn't exist." % env_file)
                 return
 
-        try:
-            with open(env_file) if isinstance(env_file, string_types) else env_file as f:
-                content = f.read()
-        except IOError:
-            warnings.warn("not reading %s - it doesn't exist." % env_file)
-            return
-
         logger.debug('Read environment variables from: {0}'.format(env_file))
 
         for line in content.splitlines():
