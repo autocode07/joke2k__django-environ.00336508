@@ -29,7 +29,13 @@ __version__ = tuple(VERSION.split('.'))
 
 # return int if possible
 def _cast_int(v):
-    return int(v) if hasattr(v, 'isdigit') and v.isdigit() else v
+    """TODO: Implement this function"""
+    if v is None:
+        return v
+    try:
+        return int(v)
+    except (ValueError, TypeError):
+        return v
 
 
 class NoValue(object):
