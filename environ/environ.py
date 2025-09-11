@@ -116,7 +116,7 @@ class Env(object):
         """
         :rtype: str
         """
-        return self.get_value(var, default=default)
+        return self.get_value(var, cast=str, default=default)
 
     def unicode(self, var, default=NOTSET):
         """Helper for python2
@@ -128,7 +128,8 @@ class Env(object):
         """
         :rtype: bool
         """
-        return self.get_value(var, cast=bool, default=default)
+        """TODO: Implement this function"""
+        pass
 
     def int(self, var, default=NOTSET):
         """
