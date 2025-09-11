@@ -436,48 +436,60 @@ class Env(object):
         return config
 
     @classmethod
+    @classmethod
     def email_url_config(cls, url, backend=None):
         """Parses an email URL."""
-
-        config = {}
-
         url = urlparse.urlparse(url) if not isinstance(url, cls.URL_CLASS) else url
-
-        # Remove query strings
-        path = url.path[1:]
-        path = path.split('?', 2)[0]
-
-        # Update with environment configuration
-        config.update({
-            'EMAIL_FILE_PATH': path,
-            'EMAIL_HOST_USER': url.username,
-            'EMAIL_HOST_PASSWORD': url.password,
-            'EMAIL_HOST': url.hostname,
-            'EMAIL_PORT': _cast_int(url.port),
-        })
-
+    
+        config = {}
+    
+        # Set the email backend
         if backend:
             config['EMAIL_BACKEND'] = backend
-        elif url.scheme not in cls.EMAIL_SCHEMES:
-            raise ImproperlyConfigured('Invalid email schema %s' % url.scheme)
         elif url.scheme in cls.EMAIL_SCHEMES:
             config['EMAIL_BACKEND'] = cls.EMAIL_SCHEMES[url.scheme]
-
-        if url.scheme in ('smtps', 'smtp+tls'):
-            config['EMAIL_USE_TLS'] = True
-        elif url.scheme == 'smtp+ssl':
-            config['EMAIL_USE_SSL'] = True
-
+        else:
+            config['EMAIL_BACKEND'] = cls.EMAIL_SCHEMES.get('smtp', 'django.core.mail.backends.smtp.EmailBackend')
+    
+        # Only set connection details for SMTP backends
+        if url.scheme in ['smtp', 'smtps', 'smtp+tls', 'smtp+ssl']:
+            config.update({
+                'EMAIL_HOST': url.hostname or '',
+                'EMAIL_PORT': _cast_int(url.port) or 587,
+                'EMAIL_HOST_USER': url.username or '',
+                'EMAIL_HOST_PASSWORD': url.password or '',
+            })
+        
+            # Handle TLS/SSL settings
+            if url.scheme in ['smtps', 'smtp+ssl']:
+                config['EMAIL_USE_SSL'] = True
+                config['EMAIL_USE_TLS'] = False
+                if not url.port:
+                    config['EMAIL_PORT'] = 465
+            elif url.scheme == 'smtp+tls':
+                config['EMAIL_USE_TLS'] = True
+                config['EMAIL_USE_SSL'] = False
+            else:
+                # Plain SMTP
+                config['EMAIL_USE_TLS'] = False
+                config['EMAIL_USE_SSL'] = False
+    
+        # Handle file-based backend location
+        if url.scheme == 'filemail' and url.path:
+            config['EMAIL_FILE_PATH'] = url.path
+    
+        # Parse query parameters
         if url.query:
-            config_options = {}
             for k, v in urlparse.parse_qs(url.query).items():
-                opt = {k.upper(): _cast_int(v[0])}
                 if k.upper() in cls._EMAIL_BASE_OPTIONS:
-                    config.update(opt)
+                    config[k.upper()] = cls.parse_value(v[0], bool)
                 else:
-                    config_options.update(opt)
-            config['OPTIONS'] = config_options
-
+                    # Handle other email settings
+                    key = k.upper()
+                    if not key.startswith('EMAIL_'):
+                        key = 'EMAIL_' + key
+                    config[key] = _cast_int(v[0])
+    
         return config
 
     @classmethod
