@@ -631,7 +631,7 @@ class Path(object):
         :param kwargs: required=False
         :rtype: Path
         """
-        return self.__class__(self.__root__, *paths, **kwargs)
+        return Path(self.__root__, *paths, **kwargs)
 
     def file(self, name, *args, **kwargs):
         """Open a file.
