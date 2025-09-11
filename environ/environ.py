@@ -593,10 +593,6 @@ class Env(object):
                     val = re.sub(r'\\(.)', r'\1', m3.group(1))
                 os.environ.setdefault(key, str(val))
 
-        # set defaults
-        for key, value in overrides.items():
-            os.environ.setdefault(key, value)
-
 
 class Path(object):
 
