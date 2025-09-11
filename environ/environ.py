@@ -699,7 +699,8 @@ class Path(object):
         return self.__root__
 
     def __unicode__(self):
-        return self.__str__()
+        """TODO: Implement this function"""
+        return unicode(self.__root__)
 
     def __getitem__(self, *args, **kwargs):
         return self.__str__().__getitem__(*args, **kwargs)
