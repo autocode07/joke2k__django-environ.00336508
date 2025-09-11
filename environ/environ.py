@@ -38,7 +38,7 @@ class NoValue(object):
         return '<{0}>'.format(self.__class__.__name__)
 
 
-class Env(object):
+class Env():
 
     """Provide scheme-based lookups of environment variables so that each
     caller doesn't have to pass in `cast` and `default` parameters.
