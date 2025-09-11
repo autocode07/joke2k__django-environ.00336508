@@ -219,50 +219,35 @@ class Env(object):
 
         :returns: Value from environment or default (if set)
         """
-
-        logger.debug("get '{0}' casted as '{1}' with default '{2}'".format(
-            var, cast, default
-        ))
-
+        # Check if variable is in scheme
         if var in self.scheme:
-            var_info = self.scheme[var]
-
-            try:
-                has_default = len(var_info) == 2
-            except TypeError:
-                has_default = False
-
-            if has_default:
-                if not cast:
-                    cast = var_info[0]
-
-                if default is self.NOTSET:
-                    try:
-                        default = var_info[1]
-                    except IndexError:
-                        pass
+            scheme_value = self.scheme[var]
+            if isinstance(scheme_value, tuple):
+                cast = cast or scheme_value[0]
+                default = default if default is not self.NOTSET else scheme_value[1]
             else:
-                if not cast:
-                    cast = var_info
-
-        try:
-            value = os.environ[var]
-        except KeyError:
+                cast = cast or scheme_value
+    
+        # Get value from environment
+        value = os.environ.get(var, self.NOTSET)
+    
+        # Use default if value not found in environment
+        if value is self.NOTSET:
             if default is self.NOTSET:
-                error_msg = "Set the {0} environment variable".format(var)
-                raise ImproperlyConfigured(error_msg)
-
+                raise ImproperlyConfigured("Set the {0} environment variable".format(var))
             value = default
-
-        # Resolve any proxied values
-        if hasattr(value, 'startswith') and value.startswith('$'):
-            value = value.lstrip('$')
-            value = self.get_value(value, cast=cast, default=default)
-
-        if value != default or (parse_default and value):
-            value = self.parse_value(value, cast)
-
-        return value
+        
+            # Only parse default if explicitly requested
+            if parse_default:
+                return self.parse_value(value, cast)
+            # If not parsing default, only cast if it's not already the right type
+            elif cast is not None and not isinstance(value, cast if not callable(cast) else type(None)):
+                return self.parse_value(value, cast)
+            else:
+                return value
+    
+        # Parse and cast the environment value
+        return self.parse_value(value, cast)
 
     # Class and static methods
 
