@@ -693,7 +693,7 @@ class Path(object):
         return item.__root__.startswith(base_path)
 
     def __repr__(self):
-        return "<Path:{0}>".format(self.__root__)
+        return '<{0}:{1}>'.format(self.__class__.__name__, self.__root__)
 
     def __str__(self):
         return self.__root__
