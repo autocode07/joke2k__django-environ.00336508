@@ -705,6 +705,7 @@ class Path(object):
         return self.__str__().__getitem__(*args, **kwargs)
 
     def rfind(self, *args, **kwargs):
+        """TODO: Implement this function"""
         return self.__str__().rfind(*args, **kwargs)
 
     def find(self, *args, **kwargs):
