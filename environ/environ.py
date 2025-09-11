@@ -104,7 +104,7 @@ class Env(object):
         "simple": "haystack.backends.simple_backend.SimpleEngine",
     }
 
-    def __init__(self, **scheme):
+    def __init__(self, interpolate=True, **scheme):
         self.scheme = scheme
 
     def __call__(self, var, cast=None, default=NOTSET, parse_default=False):
