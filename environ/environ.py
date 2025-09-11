@@ -495,7 +495,7 @@ class Env(object):
         config["ENGINE"] = cls.SEARCH_SCHEMES[url.scheme]
 
         # check commons params
-        params = {}
+        params = {}  # type: dict
         if url.query:
             params = urlparse.parse_qs(url.query)
             if 'EXCLUDED_INDEXES' in params.keys():
