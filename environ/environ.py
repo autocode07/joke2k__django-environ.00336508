@@ -684,7 +684,8 @@ class Path(object):
             "unsupported operand type(s) for -: '{0}' and '{1}'".format(self, type(other)))
 
     def __invert__(self):
-        return self.path('..')
+        """TODO: Implement this function"""
+        return Path(os.path.dirname(self.__root__))
 
     def __contains__(self, item):
         base_path = self.__root__
