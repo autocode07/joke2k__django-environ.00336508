@@ -412,7 +412,7 @@ class Env(object):
 
         if url.scheme == 'filecache':
             config.update({
-                'LOCATION': url.netloc + url.path,
+                'LOCATION': url.path + url.netloc,
             })
 
         if url.path and url.scheme in ['memcache', 'pymemcache', 'rediscache']:
