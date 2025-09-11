@@ -177,7 +177,7 @@ class Env(object):
 
         :rtype: dict
         """
-        return self.db_url_config(self.get_value(var, default=default), engine=engine)
+        return self.db_url_config(self.url(var, default=default), engine=engine)
     db = db_url
 
     def cache_url(self, var=DEFAULT_CACHE_ENV, default=NOTSET, backend=None):
