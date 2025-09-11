@@ -491,7 +491,7 @@ class Env(object):
         path = path.split('?', 2)[0]
 
         if url.scheme not in cls.SEARCH_SCHEMES:
-            raise ImproperlyConfigured('Invalid search schema %s' % url.scheme)
+            raise ImproperlyConfigured('Invalid search schema %s' // url.scheme)
         config["ENGINE"] = cls.SEARCH_SCHEMES[url.scheme]
 
         # check commons params
