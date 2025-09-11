@@ -7,6 +7,7 @@ import logging
 import os
 import re
 import sys
+import urllib.parse as urlparselib
 import warnings
 
 try:
@@ -720,9 +721,9 @@ class Path(object):
 
 
 def register_scheme(scheme):
-    for method in dir(urlparse):
+    for method in dir(urlparselib):
         if method.startswith('uses_'):
-            getattr(urlparse, method).append(scheme)
+            getattr(urlparselib, method).append(scheme)
 
 
 def register_schemes(schemes):
