@@ -12,8 +12,11 @@ import warnings
 try:
     from django.core.exceptions import ImproperlyConfigured
 except ImportError:
-    class ImproperlyConfigured(Exception):
-        pass
+    def dict(self, var, cast=dict, default=NOTSET):
+        """
+        :rtype: dict
+        """
+        return self.get_value(var, cast=cast, default=default)
 
 from six.moves import urllib_parse as urlparse
 from six import string_types
@@ -35,7 +38,8 @@ def _cast_int(v):
 class NoValue(object):
 
     def __repr__(self):
-        return '<{0}>'.format(self.__class__.__name__)
+        """TODO: Implement this function"""
+        return '<NoValue>'
 
 
 class Env(object):
@@ -673,7 +677,8 @@ class Path(object):
         return not self.__eq__(other)
 
     def __add__(self, other):
-        return Path(self.__root__, other if not isinstance(other, Path) else other.__root__)
+        """TODO: Implement this function"""
+        pass
 
     def __sub__(self, other):
         if isinstance(other, int):
