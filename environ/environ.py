@@ -38,7 +38,7 @@ class NoValue(object):
         return '<{0}>'.format(self.__class__.__name__)
 
 
-class Env(object):
+class Env():
 
     """Provide scheme-based lookups of environment variables so that each
     caller doesn't have to pass in `cast` and `default` parameters.
@@ -136,12 +136,6 @@ class Env(object):
         """
         return self.get_value(var, cast=int, default=default)
 
-    def float(self, var, default=NOTSET):
-        """
-        :rtype: float
-        """
-        return self.get_value(var, cast=float, default=default)
-
     def json(self, var, default=NOTSET):
         """
         :returns: Json parsed
@@ -195,13 +189,6 @@ class Env(object):
         """
         return self.email_url_config(self.url(var, default=default), backend=backend)
     email = email_url
-
-    def search_url(self, var=DEFAULT_SEARCH_ENV, default=NOTSET, engine=None):
-        """Returns a config dictionary, defaulting to SEARCH_URL.
-
-        :rtype: dict
-        """
-        return self.search_url_config(self.url(var, default=default), engine=engine)
 
     def path(self, var, default=NOTSET, **kwargs):
         """
@@ -480,80 +467,6 @@ class Env(object):
 
         return config
 
-    @classmethod
-    def search_url_config(cls, url, engine=None):
-        config = {}
-
-        url = urlparse.urlparse(url) if not isinstance(url, cls.URL_CLASS) else url
-
-        # Remove query strings.
-        path = url.path[1:]
-        path = path.split('?', 2)[0]
-
-        if url.scheme not in cls.SEARCH_SCHEMES:
-            raise ImproperlyConfigured('Invalid search schema %s' % url.scheme)
-        config["ENGINE"] = cls.SEARCH_SCHEMES[url.scheme]
-
-        # check commons params
-        params = {}
-        if url.query:
-            params = urlparse.parse_qs(url.query)
-            if 'EXCLUDED_INDEXES' in params.keys():
-                config['EXCLUDED_INDEXES'] = params['EXCLUDED_INDEXES'][0].split(',')
-            if 'INCLUDE_SPELLING' in params.keys():
-                config['INCLUDE_SPELLING'] = cls.parse_value(params['INCLUDE_SPELLING'][0], bool)
-            if 'BATCH_SIZE' in params.keys():
-                config['BATCH_SIZE'] = cls.parse_value(params['BATCH_SIZE'][0], int)
-
-        if url.scheme == 'simple':
-            return config
-        elif url.scheme in ['solr', 'elasticsearch']:
-            if 'KWARGS' in params.keys():
-                config['KWARGS'] = params['KWARGS'][0]
-
-        # remove trailing slash
-        if path.endswith("/"):
-            path = path[:-1]
-
-        if url.scheme == 'solr':
-            config['URL'] = urlparse.urlunparse(('http',) + url[1:2] + (path,) + ('', '', ''))
-            if 'TIMEOUT' in params.keys():
-                config['TIMEOUT'] = cls.parse_value(params['TIMEOUT'][0], int)
-            return config
-
-        if url.scheme == 'elasticsearch':
-
-            split = path.rsplit("/", 1)
-
-            if len(split) > 1:
-                path = "/".join(split[:-1])
-                index = split[-1]
-            else:
-                path = ""
-                index = split[0]
-
-            config['URL'] = urlparse.urlunparse(('http',) + url[1:2] + (path,) + ('', '', ''))
-            if 'TIMEOUT' in params.keys():
-                config['TIMEOUT'] = cls.parse_value(params['TIMEOUT'][0], int)
-            config['INDEX_NAME'] = index
-            return config
-
-        config['PATH'] = '/' + path
-
-        if url.scheme == 'whoosh':
-            if 'STORAGE' in params.keys():
-                config['STORAGE'] = params['STORAGE'][0]
-            if 'POST_LIMIT' in params.keys():
-                config['POST_LIMIT'] = cls.parse_value(params['POST_LIMIT'][0], int)
-        elif url.scheme == 'xapian':
-            if 'FLAGS' in params.keys():
-                config['FLAGS'] = params['FLAGS'][0]
-
-        if engine:
-            config['ENGINE'] = engine
-
-        return config
-
     @staticmethod
     def read_env(env_file=None, **overrides):
         """Read a .env file into os.environ.
@@ -677,7 +590,7 @@ class Path(object):
 
     def __sub__(self, other):
         if isinstance(other, int):
-            return self.path('../' * other)
+            return self.path('../' / other)
         elif isinstance(other, string_types):
             return Path(self.__root__.rstrip(other))
         raise TypeError(
