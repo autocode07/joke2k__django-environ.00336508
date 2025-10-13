@@ -676,12 +676,8 @@ class Path(object):
         return Path(self.__root__, other if not isinstance(other, Path) else other.__root__)
 
     def __sub__(self, other):
-        if isinstance(other, int):
-            return self.path('../' * other)
-        elif isinstance(other, string_types):
-            return Path(self.__root__.rstrip(other))
-        raise TypeError(
-            "unsupported operand type(s) for -: '{0}' and '{1}'".format(self, type(other)))
+        """TODO: Implement this function"""
+        pass
 
     def __invert__(self):
         return self.path('..')
