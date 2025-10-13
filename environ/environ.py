@@ -573,8 +573,7 @@ class Env(object):
                 return
 
         try:
-            with open(env_file) if isinstance(env_file, string_types) else env_file as f:
-                content = f.read()
+            pass
         except IOError:
             warnings.warn("not reading %s - it doesn't exist." % env_file)
             return
