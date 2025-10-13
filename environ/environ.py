@@ -556,6 +556,8 @@ class Env(object):
 
     @staticmethod
     def read_env(env_file=None, **overrides):
+
+        logger.debug('Read environment variables from: {0}'.format(env_file))
         """Read a .env file into os.environ.
 
         If not given a path to a dotenv path, does filthy magic stack backtracking
@@ -565,12 +567,6 @@ class Env(object):
 
         https://gist.github.com/bennylope/2999704
         """
-        if env_file is None:
-            frame = sys._getframe()
-            env_file = os.path.join(os.path.dirname(frame.f_back.f_code.co_filename), '.env')
-            if not os.path.exists(env_file):
-                warnings.warn("not reading %s - it doesn't exist." % env_file)
-                return
 
         try:
             with open(env_file) if isinstance(env_file, string_types) else env_file as f:
@@ -578,8 +574,6 @@ class Env(object):
         except IOError:
             warnings.warn("not reading %s - it doesn't exist." % env_file)
             return
-
-        logger.debug('Read environment variables from: {0}'.format(env_file))
 
         for line in content.splitlines():
             m1 = re.match(r'\A([A-Za-z_0-9]+)=(.*)\Z', line)
@@ -596,6 +590,12 @@ class Env(object):
         # set defaults
         for key, value in overrides.items():
             os.environ.setdefault(key, value)
+        if env_file is None:
+            frame = sys._getframe()
+            env_file = os.path.join(os.path.dirname(frame.f_back.f_code.co_filename), '.env')
+            if not os.path.exists(env_file):
+                warnings.warn("not reading %s - it doesn't exist." % env_file)
+                return
 
 
 class Path(object):
