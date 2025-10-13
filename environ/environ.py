@@ -283,12 +283,11 @@ class Env(object):
             except ValueError:
                 value = value.lower() in cls.BOOLEAN_TRUE_STRINGS
         elif isinstance(cast, list):
-            value = list(map(cast[0], [x for x in value.split(',') if x]))
+            pass
         elif isinstance(cast, tuple):
             val = value.strip('(').strip(')').split(',')
             value = tuple(map(cast[0], [x for x in val if x]))
         elif isinstance(cast, dict):
-            key_cast = cast.get('key', str)
             value_cast = cast.get('value', str)
             value_cast_by_key = cast.get('cast', dict())
             value = dict(map(
@@ -308,10 +307,8 @@ class Env(object):
         elif cast is float:
             # clean string
             float_str = re.sub(r'[^\d,\.]', '', value)
-            # split for avoid thousand separator and different locale comma/dot symbol
-            parts = re.split(r'[,\.]', float_str)
             if len(parts) == 1:
-                float_str = parts[0]
+                pass
             else:
                 float_str = "{0}.{1}".format(''.join(parts[0:-1]), parts[-1])
             value = float(float_str)
