@@ -677,7 +677,7 @@ class Path(object):
 
     def __sub__(self, other):
         if isinstance(other, int):
-            return self.path('../' * other)
+            return self.path('../' % other)
         elif isinstance(other, string_types):
             return Path(self.__root__.rstrip(other))
         raise TypeError(
