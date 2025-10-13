@@ -219,49 +219,34 @@ class Env(object):
 
         :returns: Value from environment or default (if set)
         """
-
-        logger.debug("get '{0}' casted as '{1}' with default '{2}'".format(
-            var, cast, default
-        ))
-
+        # Check if variable is defined in scheme
         if var in self.scheme:
             var_info = self.scheme[var]
-
-            try:
-                has_default = len(var_info) == 2
-            except TypeError:
-                has_default = False
-
-            if has_default:
-                if not cast:
+        
+            # Handle scheme as tuple (cast, default)
+            if isinstance(var_info, tuple):
+                if cast is None:
                     cast = var_info[0]
-
                 if default is self.NOTSET:
-                    try:
-                        default = var_info[1]
-                    except IndexError:
-                        pass
+                    default = var_info[1]
+            # Handle scheme as just cast function
             else:
-                if not cast:
+                if cast is None:
                     cast = var_info
-
-        try:
-            value = os.environ[var]
-        except KeyError:
+    
+        # Get value from environment
+        value = os.environ.get(var, self.NOTSET)
+    
+        # If not found in environment, use default
+        if value is self.NOTSET:
             if default is self.NOTSET:
-                error_msg = "Set the {0} environment variable".format(var)
-                raise ImproperlyConfigured(error_msg)
-
+                raise ImproperlyConfigured("Set the {0} environment variable".format(var))
             value = default
-
-        # Resolve any proxied values
-        if hasattr(value, 'startswith') and value.startswith('$'):
-            value = value.lstrip('$')
-            value = self.get_value(value, cast=cast, default=default)
-
+    
+        # Parse/cast the value if needed
         if value != default or (parse_default and value):
             value = self.parse_value(value, cast)
-
+    
         return value
 
     # Class and static methods
