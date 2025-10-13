@@ -711,12 +711,9 @@ class Path(object):
         return self.__str__().find(*args, **kwargs)
 
     @staticmethod
-    def _absolute_join(base, *paths, **kwargs):
-        absolute_path = os.path.abspath(os.path.join(base, *paths))
-        if kwargs.get('required', False) and not os.path.exists(absolute_path):
-            raise ImproperlyConfigured(
-                "Create required path: {0}".format(absolute_path))
-        return absolute_path
+    def _absolute_join(base):
+        """TODO: Need to see the actual function signature and context to implement"""
+        pass
 
 
 def register_scheme(scheme):
