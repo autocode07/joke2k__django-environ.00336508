@@ -232,25 +232,9 @@ class Env(object):
             except TypeError:
                 has_default = False
 
-            if has_default:
-                if not cast:
-                    cast = var_info[0]
-
-                if default is self.NOTSET:
-                    try:
-                        default = var_info[1]
-                    except IndexError:
-                        pass
-            else:
-                if not cast:
-                    cast = var_info
-
         try:
             value = os.environ[var]
         except KeyError:
-            if default is self.NOTSET:
-                error_msg = "Set the {0} environment variable".format(var)
-                raise ImproperlyConfigured(error_msg)
 
             value = default
 
