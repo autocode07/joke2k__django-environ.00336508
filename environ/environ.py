@@ -410,25 +410,10 @@ class Env(object):
             'LOCATION': location,
         }
 
-        if url.scheme == 'filecache':
-            config.update({
-                'LOCATION': url.netloc + url.path,
-            })
-
         if url.path and url.scheme in ['memcache', 'pymemcache', 'rediscache']:
             config.update({
                 'LOCATION': 'unix:' + url.path,
             })
-
-        if url.query:
-            config_options = {}
-            for k, v in urlparse.parse_qs(url.query).items():
-                opt = {k.upper(): _cast_int(v[0])}
-                if k.upper() in cls._CACHE_BASE_OPTIONS:
-                    config.update(opt)
-                else:
-                    config_options.update(opt)
-            config['OPTIONS'] = config_options
 
         if backend:
             config['BACKEND'] = backend
