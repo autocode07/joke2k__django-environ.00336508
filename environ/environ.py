@@ -439,12 +439,7 @@ class Env(object):
     def email_url_config(cls, url, backend=None):
         """Parses an email URL."""
 
-        config = {}
-
         url = urlparse.urlparse(url) if not isinstance(url, cls.URL_CLASS) else url
-
-        # Remove query strings
-        path = url.path[1:]
         path = path.split('?', 2)[0]
 
         # Update with environment configuration
@@ -466,7 +461,7 @@ class Env(object):
         if url.scheme in ('smtps', 'smtp+tls'):
             config['EMAIL_USE_TLS'] = True
         elif url.scheme == 'smtp+ssl':
-            config['EMAIL_USE_SSL'] = True
+            pass
 
         if url.query:
             config_options = {}
