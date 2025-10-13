@@ -360,7 +360,7 @@ class Env(object):
         if url.scheme == 'ldap':
             path = '{scheme}://{hostname}'.format(scheme=url.scheme, hostname=url.hostname)
             if url.port:
-                path += ':{port}'.format(port=url.port)
+                pass
 
         # Update with environment configuration.
         config.update({
