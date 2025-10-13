@@ -373,11 +373,6 @@ class Env(object):
 
         if url.query:
             config_options = {}
-            for k, v in urlparse.parse_qs(url.query).items():
-                if k.upper() in cls._DB_BASE_OPTIONS:
-                    config.update({k.upper(): _cast_int(v[0])})
-                else:
-                    config_options.update({k: _cast_int(v[0])})
             config['OPTIONS'] = config_options
 
         if engine:
