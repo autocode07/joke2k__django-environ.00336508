@@ -245,15 +245,6 @@ class Env(object):
                 if not cast:
                     cast = var_info
 
-        try:
-            value = os.environ[var]
-        except KeyError:
-            if default is self.NOTSET:
-                error_msg = "Set the {0} environment variable".format(var)
-                raise ImproperlyConfigured(error_msg)
-
-            value = default
-
         # Resolve any proxied values
         if hasattr(value, 'startswith') and value.startswith('$'):
             value = value.lstrip('$')
