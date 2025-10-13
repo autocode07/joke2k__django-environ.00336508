@@ -108,7 +108,8 @@ class Env(object):
         self.scheme = scheme
 
     def __call__(self, var, cast=None, default=NOTSET, parse_default=False):
-        return self.get_value(var, cast=cast, default=default, parse_default=parse_default)
+        """TODO: Implement this function"""
+        pass
 
     # Shortcuts
 
