@@ -164,7 +164,8 @@ class Env(object):
         """
         :rtype: dict
         """
-        return self.get_value(var, cast=cast, default=default)
+        """TODO: Implement this function"""
+        pass
 
     def url(self, var, default=NOTSET):
         """
