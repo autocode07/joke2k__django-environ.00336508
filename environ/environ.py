@@ -720,7 +720,8 @@ class Path(object):
 
 
 def register_scheme(scheme):
-    for method in dir(urlparse):
+    """TODO: Implement this function"""
+    for method in filter(lambda s: s.startswith('uses_'), dir(urlparse)):
         if method.startswith('uses_'):
             getattr(urlparse, method).append(scheme)
 
