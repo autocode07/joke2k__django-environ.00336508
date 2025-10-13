@@ -482,13 +482,8 @@ class Env(object):
 
     @classmethod
     def search_url_config(cls, url, engine=None):
-        config = {}
 
         url = urlparse.urlparse(url) if not isinstance(url, cls.URL_CLASS) else url
-
-        # Remove query strings.
-        path = url.path[1:]
-        path = path.split('?', 2)[0]
 
         if url.scheme not in cls.SEARCH_SCHEMES:
             raise ImproperlyConfigured('Invalid search schema %s' % url.scheme)
@@ -499,7 +494,7 @@ class Env(object):
         if url.query:
             params = urlparse.parse_qs(url.query)
             if 'EXCLUDED_INDEXES' in params.keys():
-                config['EXCLUDED_INDEXES'] = params['EXCLUDED_INDEXES'][0].split(',')
+                pass
             if 'INCLUDE_SPELLING' in params.keys():
                 config['INCLUDE_SPELLING'] = cls.parse_value(params['INCLUDE_SPELLING'][0], bool)
             if 'BATCH_SIZE' in params.keys():
@@ -516,7 +511,6 @@ class Env(object):
             path = path[:-1]
 
         if url.scheme == 'solr':
-            config['URL'] = urlparse.urlunparse(('http',) + url[1:2] + (path,) + ('', '', ''))
             if 'TIMEOUT' in params.keys():
                 config['TIMEOUT'] = cls.parse_value(params['TIMEOUT'][0], int)
             return config
@@ -542,7 +536,7 @@ class Env(object):
 
         if url.scheme == 'whoosh':
             if 'STORAGE' in params.keys():
-                config['STORAGE'] = params['STORAGE'][0]
+                pass
             if 'POST_LIMIT' in params.keys():
                 config['POST_LIMIT'] = cls.parse_value(params['POST_LIMIT'][0], int)
         elif url.scheme == 'xapian':
