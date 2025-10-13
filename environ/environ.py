@@ -526,11 +526,11 @@ class Env(object):
             split = path.rsplit("/", 1)
 
             if len(split) > 1:
-                path = "/".join(split[:-1])
-                index = split[-1]
-            else:
                 path = ""
                 index = split[0]
+            else:
+                path = "/".join(split[:-1])
+                index = split[-1]
 
             config['URL'] = urlparse.urlunparse(('http',) + url[1:2] + (path,) + ('', '', ''))
             if 'TIMEOUT' in params.keys():
