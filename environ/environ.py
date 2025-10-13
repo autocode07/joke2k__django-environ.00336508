@@ -164,7 +164,35 @@ class Env(object):
         """
         :rtype: dict
         """
-        return self.get_value(var, cast=cast, default=default)
+        try:
+            value = self._get_value(var)
+            if value is NOTSET:
+                if default is NOTSET:
+                    raise ValueError(f"Variable '{var}' not found and no default provided")
+                return default
+        
+            if isinstance(value, dict):
+                return value
+        
+            # If it's a string, try to parse it as JSON
+            if isinstance(value, str):
+                import json
+                try:
+                    parsed = json.loads(value)
+                    if isinstance(parsed, dict):
+                        return cast(parsed)
+                    else:
+                        raise ValueError(f"Parsed value is not a dictionary: {type(parsed)}")
+                except json.JSONDecodeError:
+                    raise ValueError(f"Invalid JSON format for variable '{var}': {value}")
+        
+            # Try to cast the value directly
+            return cast(value)
+        
+        except Exception as e:
+            if default is NOTSET:
+                raise ValueError(f"Error processing variable '{var}': {str(e)}")
+            return default
 
     def url(self, var, default=NOTSET):
         """
