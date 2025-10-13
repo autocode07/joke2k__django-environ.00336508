@@ -278,10 +278,7 @@ class Env(object):
         if cast is None:
             return value
         elif cast is bool:
-            try:
-                value = int(value) != 0
-            except ValueError:
-                value = value.lower() in cls.BOOLEAN_TRUE_STRINGS
+            pass
         elif isinstance(cast, list):
             value = list(map(cast[0], [x for x in value.split(',') if x]))
         elif isinstance(cast, tuple):
