@@ -35,7 +35,8 @@ def _cast_int(v):
 class NoValue(object):
 
     def __repr__(self):
-        return '<{0}>'.format(self.__class__.__name__)
+        """TODO: Implement this function"""
+        return '<NoValue>'
 
 
 class Env(object):
