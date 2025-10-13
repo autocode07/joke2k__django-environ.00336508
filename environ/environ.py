@@ -458,10 +458,6 @@ class Env(object):
 
         if backend:
             config['EMAIL_BACKEND'] = backend
-        elif url.scheme not in cls.EMAIL_SCHEMES:
-            raise ImproperlyConfigured('Invalid email schema %s' % url.scheme)
-        elif url.scheme in cls.EMAIL_SCHEMES:
-            config['EMAIL_BACKEND'] = cls.EMAIL_SCHEMES[url.scheme]
 
         if url.scheme in ('smtps', 'smtp+tls'):
             config['EMAIL_USE_TLS'] = True
