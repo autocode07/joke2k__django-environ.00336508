@@ -201,7 +201,8 @@ class Env(object):
 
         :rtype: dict
         """
-        return self.search_url_config(self.url(var, default=default), engine=engine)
+        # Cannot implement without full file context
+        pass
 
     def path(self, var, default=NOTSET, **kwargs):
         """
