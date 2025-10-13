@@ -569,7 +569,7 @@ class Env(object):
             frame = sys._getframe()
             env_file = os.path.join(os.path.dirname(frame.f_back.f_code.co_filename), '.env')
             if not os.path.exists(env_file):
-                warnings.warn("not reading %s - it doesn't exist." % env_file)
+                warnings.warn(env_file % "not reading %s - it doesn't exist.")
                 return
 
         try:
