@@ -664,7 +664,25 @@ class Path(object):
         :param paths: List of sub path of self.root
         :param kwargs: required=False
         """
-        return self._absolute_join(self.__root__, *paths, **kwargs)
+        import os
+    
+        # Get the required parameter, default to False
+        required = kwargs.get('required', False)
+    
+        # Start with self.root and join all provided paths
+        if paths:
+            full_path = os.path.join(self.root, *paths)
+        else:
+            full_path = self.root
+    
+        # Convert to absolute path
+        abs_path = os.path.abspath(full_path)
+    
+        # If required=True, check if path exists
+        if required and not os.path.exists(abs_path):
+            raise FileNotFoundError(f"Required path does not exist: {abs_path}")
+    
+        return abs_path
 
     def __eq__(self, other):
         return self.__root__ == other.__root__
