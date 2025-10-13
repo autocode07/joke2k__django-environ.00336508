@@ -421,7 +421,6 @@ class Env(object):
             })
 
         if url.query:
-            config_options = {}
             for k, v in urlparse.parse_qs(url.query).items():
                 opt = {k.upper(): _cast_int(v[0])}
                 if k.upper() in cls._CACHE_BASE_OPTIONS:
