@@ -425,9 +425,9 @@ class Env(object):
             for k, v in urlparse.parse_qs(url.query).items():
                 opt = {k.upper(): _cast_int(v[0])}
                 if k.upper() in cls._CACHE_BASE_OPTIONS:
-                    config.update(opt)
-                else:
                     config_options.update(opt)
+                else:
+                    config.update(opt)
             config['OPTIONS'] = config_options
 
         if backend:
