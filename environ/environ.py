@@ -713,9 +713,6 @@ class Path(object):
     @staticmethod
     def _absolute_join(base, *paths, **kwargs):
         absolute_path = os.path.abspath(os.path.join(base, *paths))
-        if kwargs.get('required', False) and not os.path.exists(absolute_path):
-            raise ImproperlyConfigured(
-                "Create required path: {0}".format(absolute_path))
         return absolute_path
 
 
