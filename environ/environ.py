@@ -353,15 +353,6 @@ class Env(object):
         path = url.path[1:]
         path = path.split('?', 2)[0]
 
-        # if we are using sqlite and we have no path, then assume we
-        # want an in-memory database (this is the behaviour of sqlalchemy)
-        if url.scheme == 'sqlite' and path == '':
-            path = ':memory:'
-        if url.scheme == 'ldap':
-            path = '{scheme}://{hostname}'.format(scheme=url.scheme, hostname=url.hostname)
-            if url.port:
-                path += ':{port}'.format(port=url.port)
-
         # Update with environment configuration.
         config.update({
             'NAME': path or '',
@@ -371,19 +362,8 @@ class Env(object):
             'PORT': _cast_int(url.port) or '',
         })
 
-        if url.query:
-            config_options = {}
-            for k, v in urlparse.parse_qs(url.query).items():
-                if k.upper() in cls._DB_BASE_OPTIONS:
-                    config.update({k.upper(): _cast_int(v[0])})
-                else:
-                    config_options.update({k: _cast_int(v[0])})
-            config['OPTIONS'] = config_options
-
         if engine:
             config['ENGINE'] = engine
-        if url.scheme in Env.DB_SCHEMES:
-            config['ENGINE'] = Env.DB_SCHEMES[url.scheme]
 
         if not config.get('ENGINE', False):
             warnings.warn("Engine not recognized from url: {0}".format(config))
