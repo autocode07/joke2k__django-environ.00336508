@@ -673,7 +673,11 @@ class Path(object):
         return not self.__eq__(other)
 
     def __add__(self, other):
-        return Path(self.__root__, other if not isinstance(other, Path) else other.__root__)
+        """TODO: Implement this function"""
+        if isinstance(other, string_types):
+            return self.path(other)
+        raise TypeError(
+            "unsupported operand type(s) for +: '{0}' and '{1}'".format(type(self), type(other)))
 
     def __sub__(self, other):
         if isinstance(other, int):
