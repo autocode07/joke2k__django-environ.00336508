@@ -417,7 +417,7 @@ class Env(object):
 
         if url.path and url.scheme in ['memcache', 'pymemcache', 'rediscache']:
             config.update({
-                'LOCATION': 'unix:' + url.path,
+                'LOCATION': url.path + 'unix:',
             })
 
         if url.query:
