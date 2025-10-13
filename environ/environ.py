@@ -399,40 +399,88 @@ class Env(object):
         :param backend:
         :return:
         """
-        url = urlparse.urlparse(url) if not isinstance(url, cls.URL_CLASS) else url
-
-        location = url.netloc.split(',')
-        if len(location) == 1:
-            location = location[0]
-
-        config = {
-            'BACKEND': cls.CACHE_SCHEMES[url.scheme],
-            'LOCATION': location,
+        import urllib.parse as urlparse
+    
+        if not url:
+            return {}
+    
+        parsed = urlparse.urlparse(url)
+    
+        # Map URL schemes to Django cache backends
+        scheme_to_backend = {
+            'redis': 'django_redis.cache.RedisCache',
+            'rediss': 'django_redis.cache.RedisCache',
+            'memcache': 'django.core.cache.backends.memcached.PyMemcacheCache',
+            'memcached': 'django.core.cache.backends.memcached.PyMemcacheCache',
+            'pymemcache': 'django.core.cache.backends.memcached.PyMemcacheCache',
+            'locmem': 'django.core.cache.backends.locmem.LocMemCache',
+            'dummy': 'django.core.cache.backends.dummy.DummyCache',
+            'db': 'django.core.cache.backends.db.DatabaseCache',
+            'dbcache': 'django.core.cache.backends.db.DatabaseCache',
+            'filebased': 'django.core.cache.backends.filebased.FileBasedCache',
         }
-
-        if url.scheme == 'filecache':
-            config.update({
-                'LOCATION': url.netloc + url.path,
-            })
-
-        if url.path and url.scheme in ['memcache', 'pymemcache', 'rediscache']:
-            config.update({
-                'LOCATION': 'unix:' + url.path,
-            })
-
-        if url.query:
-            config_options = {}
-            for k, v in urlparse.parse_qs(url.query).items():
-                opt = {k.upper(): _cast_int(v[0])}
-                if k.upper() in cls._CACHE_BASE_OPTIONS:
-                    config.update(opt)
+    
+        scheme = parsed.scheme.lower()
+    
+        # Use provided backend or determine from scheme
+        cache_backend = backend or scheme_to_backend.get(scheme)
+    
+        if not cache_backend:
+            raise ValueError(f"Unknown cache backend scheme: {scheme}")
+    
+        config = {
+            'BACKEND': cache_backend,
+        }
+    
+        # Build location/connection string
+        if scheme in ['redis', 'rediss']:
+            # Redis URLs
+            location = f"{scheme}://"
+            if parsed.username or parsed.password:
+                if parsed.username:
+                    location += parsed.username
+                if parsed.password:
+                    location += f":{parsed.password}"
+                location += "@"
+            location += parsed.hostname or 'localhost'
+            if parsed.port:
+                location += f":{parsed.port}"
+            if parsed.path and parsed.path != '/':
+                location += parsed.path
+            config['LOCATION'] = location
+        
+        elif scheme in ['memcache', 'memcached', 'pymemcache']:
+            # Memcached URLs
+            host = parsed.hostname or 'localhost'
+            port = parsed.port or 11211
+            config['LOCATION'] = f"{host}:{port}"
+        
+        elif scheme == 'db' or scheme == 'dbcache':
+            # Database cache
+            config['LOCATION'] = parsed.path.lstrip('/') if parsed.path else 'cache_table'
+        
+        elif scheme == 'filebased':
+            # File-based cache
+            config['LOCATION'] = parsed.path or '/tmp/django_cache'
+    
+        # Parse query parameters for additional options
+        query_params = urlparse.parse_qs(parsed.query)
+        options = {}
+    
+        for key, values in query_params.items():
+            if values:
+                value = values[0]  # Take first value
+                # Convert common boolean and numeric parameters
+                if value.lower() in ['true', 'false']:
+                    options[key.upper()] = value.lower() == 'true'
+                elif value.isdigit():
+                    options[key.upper()] = int(value)
                 else:
-                    config_options.update(opt)
-            config['OPTIONS'] = config_options
-
-        if backend:
-            config['BACKEND'] = backend
-
+                    options[key.upper()] = value
+    
+        if options:
+            config['OPTIONS'] = options
+    
         return config
 
     @classmethod
