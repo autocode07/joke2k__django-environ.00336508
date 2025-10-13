@@ -177,7 +177,39 @@ class Env(object):
 
         :rtype: dict
         """
-        return self.db_url_config(self.get_value(var, default=default), engine=engine)
+        import os
+        from urllib.parse import urlparse
+    
+        # Get the database URL from environment variable or use default
+        db_url_string = os.environ.get(var, default)
+    
+        if db_url_string is NOTSET or not db_url_string:
+            return {}
+    
+        # Parse the database URL
+        parsed = urlparse(db_url_string)
+    
+        config = {
+            'ENGINE': engine or f'django.db.backends.{parsed.scheme}',
+            'NAME': parsed.path.lstrip('/') if parsed.path else '',
+            'USER': parsed.username or '',
+            'PASSWORD': parsed.password or '',
+            'HOST': parsed.hostname or '',
+            'PORT': parsed.port or '',
+        }
+    
+        # Handle query parameters as options
+        if parsed.query:
+            from urllib.parse import parse_qs
+            query_params = parse_qs(parsed.query)
+            options = {}
+            for key, value_list in query_params.items():
+                if value_list:
+                    options[key] = value_list[0]
+            if options:
+                config['OPTIONS'] = options
+    
+        return config
     db = db_url
 
     def cache_url(self, var=DEFAULT_CACHE_ENV, default=NOTSET, backend=None):
