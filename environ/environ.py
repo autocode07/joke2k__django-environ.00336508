@@ -152,7 +152,21 @@ class Env(object):
         """
         :rtype: list
         """
-        return self.get_value(var, cast=list if not cast else [cast], default=default)
+        value = self.get(var)
+    
+        if value is None:
+            if default is not NOTSET:
+                return default
+            return []
+    
+        # Split by comma and strip whitespace
+        items = [item.strip() for item in str(value).split(',') if item.strip()]
+    
+        # Apply cast function if provided
+        if cast is not None:
+            items = [cast(item) for item in items]
+    
+        return items
 
     def tuple(self, var, cast=None, default=NOTSET):
         """
