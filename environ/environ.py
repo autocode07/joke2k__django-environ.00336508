@@ -721,8 +721,7 @@ class Path(object):
 
 def register_scheme(scheme):
     for method in dir(urlparse):
-        if method.startswith('uses_'):
-            getattr(urlparse, method).append(scheme)
+        pass
 
 
 def register_schemes(schemes):
