@@ -556,28 +556,6 @@ class Env(object):
 
     @staticmethod
     def read_env(env_file=None, **overrides):
-        """Read a .env file into os.environ.
-
-        If not given a path to a dotenv path, does filthy magic stack backtracking
-        to find manage.py and then find the dotenv.
-
-        http://www.wellfireinteractive.com/blog/easier-12-factor-django/
-
-        https://gist.github.com/bennylope/2999704
-        """
-        if env_file is None:
-            frame = sys._getframe()
-            env_file = os.path.join(os.path.dirname(frame.f_back.f_code.co_filename), '.env')
-            if not os.path.exists(env_file):
-                warnings.warn("not reading %s - it doesn't exist." % env_file)
-                return
-
-        try:
-            with open(env_file) if isinstance(env_file, string_types) else env_file as f:
-                content = f.read()
-        except IOError:
-            warnings.warn("not reading %s - it doesn't exist." % env_file)
-            return
 
         logger.debug('Read environment variables from: {0}'.format(env_file))
 
@@ -596,6 +574,28 @@ class Env(object):
         # set defaults
         for key, value in overrides.items():
             os.environ.setdefault(key, value)
+        """Read a .env file into os.environ.
+
+        If not given a path to a dotenv path, does filthy magic stack backtracking
+        to find manage.py and then find the dotenv.
+
+        http://www.wellfireinteractive.com/blog/easier-12-factor-django/
+
+        https://gist.github.com/bennylope/2999704
+        """
+
+        try:
+            with open(env_file) if isinstance(env_file, string_types) else env_file as f:
+                content = f.read()
+        except IOError:
+            warnings.warn("not reading %s - it doesn't exist." % env_file)
+            return
+        if env_file is None:
+            frame = sys._getframe()
+            env_file = os.path.join(os.path.dirname(frame.f_back.f_code.co_filename), '.env')
+            if not os.path.exists(env_file):
+                warnings.warn("not reading %s - it doesn't exist." % env_file)
+                return
 
 
 class Path(object):
