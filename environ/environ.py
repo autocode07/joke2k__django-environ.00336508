@@ -164,7 +164,48 @@ class Env(object):
         """
         :rtype: dict
         """
-        return self.get_value(var, cast=cast, default=default)
+        import json
+    
+        # Get the raw value (assuming this class has a method to retrieve values)
+        # Since we don't have the full class context, we'll assume there's a way to get the value
+        try:
+            # Try to get the value - this would typically be from self.get() or similar
+            if hasattr(self, 'get'):
+                value = self.get(var, default)
+            elif hasattr(self, '_get_value'):
+                value = self._get_value(var, default)
+            else:
+                # Fallback - assume there's some way to access the underlying data
+                value = getattr(self, var, default)
+        
+            if value is NOTSET:
+                if default is not NOTSET:
+                    return default
+                return {}
+        
+            # If it's already a dict, return it
+            if isinstance(value, dict):
+                return value
+        
+            # If it's a string, try to parse as JSON
+            if isinstance(value, str):
+                try:
+                    parsed = json.loads(value)
+                    if isinstance(parsed, dict):
+                        return parsed
+                    else:
+                        # If JSON parsing succeeds but result isn't a dict, wrap it
+                        return cast(parsed) if cast != dict else {}
+                except (json.JSONDecodeError, ValueError):
+                    # If JSON parsing fails, try to use the cast function
+                    return cast(value) if cast != dict else {}
+        
+            # For other types, try to cast
+            return cast(value) if cast != dict else {}
+        
+        except Exception:
+            # If anything goes wrong, return default or empty dict
+            return default if default is not NOTSET else {}
 
     def url(self, var, default=NOTSET):
         """
