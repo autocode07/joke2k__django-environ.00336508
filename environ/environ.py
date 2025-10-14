@@ -201,7 +201,59 @@ class Env(object):
 
         :rtype: dict
         """
-        return self.search_url_config(self.url(var, default=default), engine=engine)
+        # Get the URL value from environment or use default
+        url_value = self.get(var, default)
+    
+        # If no value found and default is NOTSET, use SEARCH_URL
+        if url_value == NOTSET:
+            url_value = SEARCH_URL
+    
+        # Parse the URL string into a config dictionary
+        if isinstance(url_value, str):
+            # Basic URL parsing - assuming format like "engine://host:port/path"
+            if '://' in url_value:
+                parts = url_value.split('://', 1)
+                scheme = parts[0]
+                remaining = parts[1]
+            
+                # Split host/port from path
+                if '/' in remaining:
+                    host_port, path = remaining.split('/', 1)
+                    path = '/' + path
+                else:
+                    host_port = remaining
+                    path = ''
+            
+                # Split host and port
+                if ':' in host_port:
+                    host, port = host_port.rsplit(':', 1)
+                    try:
+                        port = int(port)
+                    except ValueError:
+                        port = None
+                else:
+                    host = host_port
+                    port = None
+            
+                config = {
+                    'ENGINE': engine or scheme,
+                    'HOST': host,
+                    'PORT': port,
+                    'PATH': path
+                }
+            else:
+                # Simple string, treat as host
+                config = {
+                    'ENGINE': engine,
+                    'HOST': url_value,
+                    'PORT': None,
+                    'PATH': ''
+                }
+        else:
+            # Assume it's already a dictionary
+            config = url_value if isinstance(url_value, dict) else {}
+    
+        return config
 
     def path(self, var, default=NOTSET, **kwargs):
         """
