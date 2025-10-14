@@ -566,36 +566,54 @@ class Env(object):
         https://gist.github.com/bennylope/2999704
         """
         if env_file is None:
+            # Do filthy magic stack backtracking to find manage.py
             frame = sys._getframe()
-            env_file = os.path.join(os.path.dirname(frame.f_back.f_code.co_filename), '.env')
-            if not os.path.exists(env_file):
-                warnings.warn("not reading %s - it doesn't exist." % env_file)
-                return
-
-        try:
-            with open(env_file) if isinstance(env_file, string_types) else env_file as f:
-                content = f.read()
-        except IOError:
-            warnings.warn("not reading %s - it doesn't exist." % env_file)
-            return
-
-        logger.debug('Read environment variables from: {0}'.format(env_file))
-
-        for line in content.splitlines():
-            m1 = re.match(r'\A([A-Za-z_0-9]+)=(.*)\Z', line)
-            if m1:
-                key, val = m1.group(1), m1.group(2)
-                m2 = re.match(r"\A'(.*)'\Z", val)
-                if m2:
-                    val = m2.group(1)
-                m3 = re.match(r'\A"(.*)"\Z', val)
-                if m3:
-                    val = re.sub(r'\\(.)', r'\1', m3.group(1))
-                os.environ.setdefault(key, str(val))
-
-        # set defaults
+            while frame.f_back:
+                frame = frame.f_back
+                if 'manage.py' in frame.f_code.co_filename:
+                    env_file = os.path.join(os.path.dirname(frame.f_code.co_filename), '.env')
+                    break
+            else:
+                # Fallback: look for .env in current working directory
+                env_file = '.env'
+    
+        # If env_file still doesn't exist, try common locations
+        if not os.path.exists(env_file):
+            possible_paths = [
+                '.env',
+                os.path.join(os.getcwd(), '.env'),
+            ]
+            for path in possible_paths:
+                if os.path.exists(path):
+                    env_file = path
+                    break
+    
+        # Read the .env file if it exists
+        if os.path.exists(env_file):
+            with open(env_file, 'r') as f:
+                for line in f:
+                    line = line.strip()
+                    # Skip empty lines and comments
+                    if not line or line.startswith('#'):
+                        continue
+                
+                    # Parse KEY=VALUE pairs
+                    if '=' in line:
+                        key, value = line.split('=', 1)
+                        key = key.strip()
+                        value = value.strip()
+                    
+                        # Remove quotes if present
+                        if value.startswith('"') and value.endswith('"'):
+                            value = value[1:-1]
+                        elif value.startswith("'") and value.endswith("'"):
+                            value = value[1:-1]
+                    
+                        os.environ.setdefault(key, value)
+    
+        # Apply overrides
         for key, value in overrides.items():
-            os.environ.setdefault(key, value)
+            os.environ[key] = str(value)
 
 
 class Path(object):
